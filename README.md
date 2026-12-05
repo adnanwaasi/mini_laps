@@ -1,8 +1,40 @@
-# F1 Hotlap
+# F1 Hotlap (mini_laps)
 
 A lightweight top-down time-trial racer in C++ with SDL2. Pick a circuit, drive laps, stay inside the track limits, and chase your best lap. Your best lap on each circuit is saved, and a ghost car replays it while you drive.
 
 The whole game is one source file (`src/main.cpp`) with SDL2 as its only dependency. It has no image, font or sound assets: the engine note, tyre squeal, kerb rumble and impacts are all synthesised as you drive.
+
+## Features
+
+- Three circuits (Parkland, Coastline, Harbour), each with its own saved best lap, ghost and medal times
+- Ghost cars for your best lap and for the built-in autopilot, plus a full replay of your best lap
+- Sector timing with purple sectors, a live delta to your best lap and an ideal-lap time
+- Track limits, DRS zones, wrong-way detection and an automatic gearbox with rev lights
+- Racing-line overlay, minimap, skid marks and four camera modes
+- Keyboard and gamepad support (with rumble), and a settings menu saved to `settings.cfg`
+- Synthesised audio: engine, tyre squeal, kerbs, impacts and timing beeps
+- Headless self-test that drives every circuit with an autopilot
+
+## Tech stack
+
+- C++17, single source file
+- SDL2 (window, rendering, input, gamepad, audio)
+- CMake 3.16+ (optional; plain `g++` and helper scripts also work)
+
+## Project structure
+
+```
+src/main.cpp      The whole game: physics, circuits, rendering, audio, menus, self-test
+CMakeLists.txt    CMake build (target f1_hotlap) and the ctest self-test
+run.sh            Build-if-needed and launch on Linux/macOS
+run.ps1           Build-if-needed and launch on Windows (fetches portable g++ and SDL2 if missing)
+```
+
+## Requirements
+
+- A C++17 compiler (g++, clang++ or MSVC)
+- SDL2 development files (e.g. `brew install sdl2` on macOS, `sudo pacman -S sdl2` / your distro's equivalent on Linux)
+- CMake 3.16 or newer if you use the CMake build
 
 ## Build & run
 
@@ -18,13 +50,19 @@ Or without CMake:
 g++ -std=c++17 -O2 src/main.cpp $(pkg-config --cflags --libs sdl2) -o f1_hotlap
 ```
 
-Or just use the script (it builds when needed, then launches):
+Or use the script (it builds `build/f1_hotlap` when needed, then launches it; extra arguments are passed to the game and `CXX` selects the compiler):
 
 ```sh
 ./run.sh
 ```
 
-Self-test (runs headless: on every circuit it checks the layout, then an autopilot drives 3 laps to check lap timing, sectors, the live delta, the ghost and saving):
+On Windows, `run.ps1` does the same. If `g++` is not on `PATH` it downloads a portable MinGW-w64 g++ (WinLibs) and the SDL2 MinGW development files into `tools\` (no admin rights needed), builds `build\f1_hotlap.exe` and copies the required DLLs next to it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File run.ps1
+```
+
+Self-test (runs headless: on every circuit it checks the layout, then an autopilot drives 3 laps to check lap timing, sectors, the live delta, the ghost, medals and saving):
 
 ```sh
 ./build/f1_hotlap --selftest   # or: ctest --test-dir build
@@ -124,3 +162,14 @@ The dash at the bottom shows speed, gear and throttle/brake bars. The 15 rev lig
 - **IDEAL** is your theoretical best: the sum of your best-ever sectors.
 - **DRS:** each circuit has DRS zones on its longest straights, marked by a dashed line with DRS painted on the track and shown green on the minimap. Hold E (RB) in a zone to open the rear wing for less drag and more top speed. It shuts as soon as you brake or the zone ends.
 - Your best valid lap, its ghost and your best sectors are saved next to the executable, one file per circuit (`best_lap.dat` for Parkland, `best_lap_coastline.dat`, `best_lap_harbour.dat`). Reset the current circuit's record from the settings menu, or delete the file.
+
+## Files written at runtime
+
+All of these live next to the executable and are ignored by git:
+
+- `settings.cfg`: settings from the menu
+- `best_lap.dat`, `best_lap_coastline.dat`, `best_lap_harbour.dat`: best lap, ghost and best sectors per circuit
+
+## Author
+
+Developed by Adnan Waasi.
